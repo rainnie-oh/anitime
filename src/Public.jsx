@@ -4,7 +4,10 @@ import { Multitrack } from './Multitrack.jsx';
 import { Scene3D } from './scene3d/Scene3D.jsx';
 import { VerticalTimeline } from './vertical/VerticalTimeline.jsx';
 import { useVerticalLayout } from './vertical/use-vertical-layout.js';
-import staticCatalog from './catalog.json';
+import rawCatalog from './catalog.json';
+
+// The bundled catalog is the static fallback; like /api/public it only exposes published works.
+const staticCatalog = { ...rawCatalog, works: rawCatalog.works.filter((w) => (w.status ?? 'published') === 'published') };
 
 export default function Public() {
   const [data, setData] = useState(staticCatalog);

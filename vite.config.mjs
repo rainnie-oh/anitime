@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import {cmsPlugin} from "./server/cms.mjs";
+import {reactionsPlugin} from "./server/reactions.mjs";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
@@ -18,5 +19,6 @@ export default defineConfig({
       clientFiles: ["./src/main.jsx"],
     },
   },
-  plugins: [react(),cmsPlugin()],
+  // reactions before the CMS: the CMS answers every other /api/* path itself
+  plugins: [react(),reactionsPlugin(),cmsPlugin()],
 });

@@ -5215,6 +5215,344 @@
         "width": 750,
         "height": 1393
       }
+    },
+    {
+      "id": "higurashi",
+      "name": "寒蟬鳴泣之時",
+      "original": "ひぐらしのなく頃に",
+      "regions": [
+        "日本"
+      ],
+      "periodIds": [
+        "jp-6"
+      ],
+      "date": {
+        "type": "year",
+        "start": 1983,
+        "month": 6
+      },
+      "source": "http://www.oyashirosama.com/web/top/index.htm",
+      "description": "1983年6月，轉學到雛見澤村的前原圭一與同伴們度過熱鬧的日常，直到村裡的綿流祭臨近，關於「御社神詛咒」的傳聞開始浮上檯面。",
+      "medium": "TV動畫",
+      "nature": "架空",
+      "imageKind": "官方宣傳圖",
+      "evidence": "故事主線定位於昭和58年（1983年）6月的雛見澤村；各篇章重複同一段時間。",
+      "evidenceUrl": "",
+      "status": "published",
+      "image": "/covers/higurashi.webp",
+      "width": 584,
+      "height": 840,
+      "singularity": {
+        "kind": "loop",
+        "unit": "輪",
+        "window": "1983年6月",
+        "place": "雛見澤村",
+        "precision": "month",
+        "shift": "none",
+        "rounds": [
+          {
+            "label": "鬼隱篇",
+            "out": "reset"
+          },
+          {
+            "label": "綿流篇",
+            "also": [
+              "目明篇"
+            ],
+            "out": "reset"
+          },
+          {
+            "label": "祟殺篇",
+            "out": "reset"
+          },
+          {
+            "label": "罪滅篇",
+            "out": "reset"
+          },
+          {
+            "label": "皆殺篇",
+            "out": "reset"
+          },
+          {
+            "label": "祭囃篇",
+            "out": "break"
+          }
+        ],
+        "before": true,
+        "verified": true
+      },
+      "notes": "",
+      "updatedAt": "2026-10-23T00:00:00+00:00",
+      "published": {
+        "id": "higurashi",
+        "name": "寒蟬鳴泣之時",
+        "original": "ひぐらしのなく頃に",
+        "regions": [
+          "日本"
+        ],
+        "periodIds": [
+          "jp-6"
+        ],
+        "date": {
+          "type": "year",
+          "start": 1983,
+          "month": 6
+        },
+        "source": "http://www.oyashirosama.com/web/top/index.htm",
+        "description": "1983年6月，轉學到雛見澤村的前原圭一與同伴們度過熱鬧的日常，直到村裡的綿流祭臨近，關於「御社神詛咒」的傳聞開始浮上檯面。",
+        "medium": "TV動畫",
+        "nature": "架空",
+        "imageKind": "官方宣傳圖",
+        "evidence": "故事主線定位於昭和58年（1983年）6月的雛見澤村；各篇章重複同一段時間。",
+        "evidenceUrl": "",
+        "status": "published",
+        "image": "/covers/higurashi.webp",
+        "width": 584,
+        "height": 840,
+        "singularity": {
+          "kind": "loop",
+          "unit": "輪",
+          "window": "1983年6月",
+          "place": "雛見澤村",
+          "precision": "month",
+          "shift": "none",
+          "rounds": [
+            {
+              "label": "鬼隱篇",
+              "out": "reset"
+            },
+            {
+              "label": "綿流篇",
+              "also": [
+                "目明篇"
+              ],
+              "out": "reset"
+            },
+            {
+              "label": "祟殺篇",
+              "out": "reset"
+            },
+            {
+              "label": "罪滅篇",
+              "out": "reset"
+            },
+            {
+              "label": "皆殺篇",
+              "out": "reset"
+            },
+            {
+              "label": "祭囃篇",
+              "out": "break"
+            }
+          ],
+          "before": true,
+          "verified": true
+        },
+        "notes": "",
+        "updatedAt": "2026-10-23T00:00:00+00:00",
+        "imageSource": "http://www.oyashirosama.com/web/img/main.jpg"
+      },
+      "imageSource": "http://www.oyashirosama.com/web/img/main.jpg"
+    },
+    {
+      "id": "umineko",
+      "name": "海貓鳴泣之時",
+      "original": "うみねこのなく頃に",
+      "regions": [
+        "日本"
+      ],
+      "periodIds": [
+        "jp-6"
+      ],
+      "date": {
+        "type": "year",
+        "start": 1986,
+        "month": 10
+      },
+      "source": "http://umineko.tv/web/main/index.html",
+      "description": "1986年10月，右代宮家一族為召開親族會議來到六軒島。颱風封住了小島，連續殺人事件接連發生，島上流傳著黃金魔女貝阿朵莉切的傳說。",
+      "medium": "TV動畫",
+      "nature": "架空",
+      "imageKind": "官方DVD封面",
+      "evidence": "故事設定於1986年10月的六軒島；2009年動畫改編EP1至EP4，每一局重演同樣的兩天。",
+      "evidenceUrl": "",
+      "status": "published",
+      "image": "/covers/umineko.webp",
+      "width": 200,
+      "height": 284,
+      "singularity": {
+        "kind": "loop",
+        "unit": "局",
+        "window": "1986年10月",
+        "place": "六軒島",
+        "precision": "month",
+        "shift": "none",
+        "rounds": [
+          {
+            "label": "EP1",
+            "sub": "Legend of the Golden Witch",
+            "out": "reset"
+          },
+          {
+            "label": "EP2",
+            "sub": "Turn of the Golden Witch",
+            "out": "reset"
+          },
+          {
+            "label": "EP3",
+            "sub": "Banquet of the Golden Witch",
+            "out": "reset"
+          },
+          {
+            "label": "EP4",
+            "sub": "Alliance of the Golden Witch",
+            "out": "open"
+          }
+        ],
+        "outer": {
+          "label": "元世界"
+        },
+        "verified": true
+      },
+      "notes": "",
+      "updatedAt": "2026-12-01T00:00:00+00:00",
+      "published": {
+        "id": "umineko",
+        "name": "海貓鳴泣之時",
+        "original": "うみねこのなく頃に",
+        "regions": [
+          "日本"
+        ],
+        "periodIds": [
+          "jp-6"
+        ],
+        "date": {
+          "type": "year",
+          "start": 1986,
+          "month": 10
+        },
+        "source": "http://umineko.tv/web/main/index.html",
+        "description": "1986年10月，右代宮家一族為召開親族會議來到六軒島。颱風封住了小島，連續殺人事件接連發生，島上流傳著黃金魔女貝阿朵莉切的傳說。",
+        "medium": "TV動畫",
+        "nature": "架空",
+        "imageKind": "官方DVD封面",
+        "evidence": "故事設定於1986年10月的六軒島；2009年動畫改編EP1至EP4，每一局重演同樣的兩天。",
+        "evidenceUrl": "",
+        "status": "published",
+        "image": "/covers/umineko.webp",
+        "width": 200,
+        "height": 284,
+        "singularity": {
+          "kind": "loop",
+          "unit": "局",
+          "window": "1986年10月",
+          "place": "六軒島",
+          "precision": "month",
+          "shift": "none",
+          "rounds": [
+            {
+              "label": "EP1",
+              "sub": "Legend of the Golden Witch",
+              "out": "reset"
+            },
+            {
+              "label": "EP2",
+              "sub": "Turn of the Golden Witch",
+              "out": "reset"
+            },
+            {
+              "label": "EP3",
+              "sub": "Banquet of the Golden Witch",
+              "out": "reset"
+            },
+            {
+              "label": "EP4",
+              "sub": "Alliance of the Golden Witch",
+              "out": "open"
+            }
+          ],
+          "outer": {
+            "label": "元世界"
+          },
+          "verified": true
+        },
+        "notes": "",
+        "updatedAt": "2026-12-01T00:00:00+00:00",
+        "imageSource": "http://umineko.tv/web/main/collection/img/dvd01b_jacket.jpg"
+      },
+      "imageSource": "http://umineko.tv/web/main/collection/img/dvd01b_jacket.jpg"
+    },
+    {
+      "id": "summertime-render",
+      "name": "夏日重現",
+      "original": "サマータイムレンダ",
+      "regions": [
+        "日本"
+      ],
+      "periodIds": [
+        "jp-7"
+      ],
+      "date": {
+        "type": "year",
+        "start": 2018,
+        "month": 7
+      },
+      "source": "https://summertime-anime.com/",
+      "description": "網代慎平得知青梅竹馬小舟潮的死訊，回到闊別兩年的故鄉，和歌山市外海的日都島。葬禮之後，潮的死因疑點重重，島上「看見自己的影子就會死」的傳說也浮上檯面。",
+      "medium": "TV動畫",
+      "nature": "架空",
+      "imageKind": "官方宣傳圖",
+      "evidence": "萌娘百科角色時間表標示2018年7月24日（週二），年份待核實；輪數為佔位，待核實。",
+      "evidenceUrl": "",
+      "status": "draft",
+      "image": "/covers/summertime-render.webp",
+      "width": 1000,
+      "height": 1415,
+      "singularity": {
+        "kind": "loop",
+        "unit": "輪",
+        "window": "2018年7月",
+        "place": "日都島",
+        "precision": "month",
+        "shift": "later",
+        "rounds": [
+          {
+            "label": "第1輪",
+            "seq": 0,
+            "out": "reset"
+          },
+          {
+            "label": "第2輪",
+            "seq": 1,
+            "out": "reset"
+          },
+          {
+            "label": "第3輪",
+            "seq": 2,
+            "out": "reset"
+          },
+          {
+            "label": "第4輪",
+            "seq": 3,
+            "out": "reset"
+          },
+          {
+            "label": "第5輪",
+            "seq": 4,
+            "out": "reset"
+          },
+          {
+            "label": "第6輪",
+            "seq": 5,
+            "out": "break"
+          }
+        ],
+        "verified": false
+      },
+      "notes": "",
+      "updatedAt": "2026-12-01T00:00:00+00:00",
+      "published": null,
+      "imageSource": "https://summertime-anime.com/wp/wp-content/themes/summertime-main/_assets/images/top/kv/webp/kv_004_pc2.webp"
     }
   ],
   "revision": 7,

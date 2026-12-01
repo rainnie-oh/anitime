@@ -93,3 +93,8 @@ html.vt-locked{overflow:hidden}
 .vt-root .detail .modal-image{max-width:none}
 .vt-root .detail article{padding:20px 16px 0}
 @media(prefers-reduced-motion:reduce){.vt-tick,.vt-card-open,.vt-card .mt-stack-open{transition:none}}
+
+/* Loop works: red turns wound around the poster's waist, the same far-view mark as the 3D spool. */
+.vt-art{position:relative}
+.vt-loop{position:absolute;left:-4%;top:42%;width:108%;height:22%;overflow:visible;pointer-events:none}
+.vt-loop ellipse{fill:none;stroke:var(--ink-accent);stroke-width:1;vector-effect:non-scaling-stroke}

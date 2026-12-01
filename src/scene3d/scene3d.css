@@ -107,7 +107,7 @@
 /* selection is the lift itself; keyboard focus still gets a visible ring */
 .s3d-card:focus-visible .s3d-front{box-shadow:0 0 0 2px var(--ink-accent)}
 /* while the wheel drives the cursor, lift follows it closely instead of easing behind */
-.s3d-scrolling :is(.s3d-slot,.s3d-card,.s3d-shadow,.s3d-band,.s3d-tick){transition-duration:.14s;transition-timing-function:linear}
+.s3d-scrolling :is(.s3d-slot,.s3d-card,.s3d-shadow,.s3d-band,.s3d-tick,.s3d-spool-host){transition-duration:.14s;transition-timing-function:linear}
 .s3d-scrolling .s3d-camera{transition-duration:.14s;transition-timing-function:linear}
 
 .s3d-caption{display:grid;gap:2px;margin-top:20px}
@@ -169,3 +169,96 @@
  radial-gradient(ellipse 380px 480px at 100% 100%,var(--s3d-ground) 36%,color-mix(in srgb,var(--s3d-ground) 70%,transparent) 58%,transparent 100%)}
 .s3d-overview .s3d-scrim{opacity:0}
 .s3d-scrim{transition:opacity .4s}
+/* Loop works (特異點): the time thread winds around the selected case. Tape strips stand on the spool surface;
+   only leaves carry opacity (opacity on a preserve-3d group would flatten it). */
+.s3d-spool-host,.s3d-spool{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+/* The host carries the case's lift with the case's own easing. Hovering a far-view loop case lifts its turns with it;
+   a wound spool holds still (the thread runs down to the rail), so its case does not nudge on hover either. */
+.s3d-spool-host{transition:transform .6s var(--ani-ease,cubic-bezier(.22,1,.36,1))}
+.s3d-slot.has-spool:has(>.s3d-card:hover){--hover-lift:14px}
+.s3d-slot.is-wound,.s3d-slot.is-wound>.s3d-card:hover{--hover-lift:0px}
+.s3d-tape{position:absolute;left:0;top:0;display:block;transform-origin:0 0;box-sizing:border-box;pointer-events:none;
+ border-top:var(--w,1px) solid rgba(229,62,62,var(--a,1));background:linear-gradient(rgba(229,62,62,var(--f,0)) 0 var(--band,0px),transparent var(--band,0px))}
+.s3d-tape.is-path{border-top-color:rgba(229,62,62,var(--a,1))}
+.s3d-tape.is-skip{border-top-style:dashed;background:none}
+.s3d-spool.is-live .s3d-tape.is-round,.s3d-spool.is-live .is-label{pointer-events:auto;cursor:pointer!important}
+.s3d-spool-disc{position:absolute;left:0;top:0;border-radius:50%;border:1px dashed rgba(17,17,17,.3);background:rgba(17,17,17,.04);pointer-events:none}
+.s3d-spool-string{position:absolute;left:0;top:0;width:0;transform-origin:0 0;border-left:1px dashed rgba(17,17,17,.45);pointer-events:none}
+/* Billboards counter the camera so labels read flat; sizes divide by the camera zoom to land at true pixels. */
+.s3d-spool-board{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;pointer-events:none}
+.s3d-spool-board>span{position:absolute;left:0;top:0;translate:calc(-100% - 10px / var(--s3d-zoom,1)) -50%;white-space:nowrap;font:var(--weight-medium,500) calc(12px / var(--s3d-zoom,1))/1.2 var(--font-text);color:var(--ink-primary)}
+.s3d-spool-board small{margin-right:calc(4px / var(--s3d-zoom,1));color:var(--ink-muted);font-weight:400;font-variant-numeric:tabular-nums}
+.s3d-spool-board em{margin-left:calc(4px / var(--s3d-zoom,1));font-style:normal;font-weight:400;color:var(--ink-muted)}
+.s3d-spool-board.is-on>span,.s3d-spool-board.is-on small{color:var(--ink-accent)}
+.s3d-spool-board.is-read>span{font-weight:var(--weight-bold,700)}
+.s3d-spool-board.is-note>span{color:var(--ink-muted);font-weight:400}
+.s3d-spool-board.is-title>span{translate:0 -50%;font-weight:var(--weight-bold,700)}
+.s3d-spool-board.is-cross>span{translate:-50% -50%;font:400 calc(15px / var(--s3d-zoom,1))/1 var(--font-text)}
+/* Neighbouring cases step aside while a spool is wound; they dim a little rather than turning glassy. */
+.s3d-looping .s3d-rail.front .s3d-card:not(.active) :is(.s3d-face,.s3d-edge){opacity:.5;transition:opacity .5s}
+/* Caption reader */
+.s3d-caption .s3d-spoiler{display:inline-flex;align-items:center;gap:8px;background:none;color:var(--ink-primary,#111);padding:0}
+.s3d-caption .s3d-spoiler span{padding:0 6px;border:1px solid #e53e3e;color:#e53e3e;font-size:11px;line-height:18px}
+.s3d-caption .s3d-spoiler[aria-pressed=true]{color:var(--ink-accent)}
+.s3d-caption .s3d-spoiler[aria-pressed=true] span{background:var(--ink-accent);color:#fff}
+.s3d-reader{display:grid;gap:2px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(17,17,17,.12);justify-items:start}
+.s3d-caption .s3d-loop-tag{display:inline-flex;align-items:center;gap:8px;color:var(--ink-primary)}
+.s3d-reader.is-readable .s3d-loop-tag{margin-bottom:10px}
+.s3d-reader-note{max-width:260px;margin:6px 0 0;font:var(--text-caption)/1.6 var(--font-text);color:var(--ink-secondary)}
+.s3d-loop-mark ellipse{fill:none;stroke:var(--ink-accent);stroke-width:.8}
+.s3d-reader-step{display:flex;align-items:center;gap:4px}
+.s3d-caption .s3d-reader-step button{display:grid;place-items:center;width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid rgba(17,17,17,.14);border-radius:var(--radius-primary);background:#fff;color:var(--ink-primary)}
+.s3d-caption .s3d-reader-step button svg{width:18px;height:18px}
+.s3d-reader-step output{min-width:76px;text-align:center;font:var(--weight-semibold,600) var(--text-ui)/1 var(--font-text);font-variant-numeric:tabular-nums}
+.s3d-reader-step output small{font-weight:400;color:var(--ink-muted)}
+.s3d-caption .s3d-reader-name{margin-top:10px;min-height:1.3em}
+.s3d-reader-name em{font-style:normal;font-weight:400;color:var(--ink-muted);margin-left:8px}
+.s3d-caption .s3d-reader-out{color:var(--ink-accent)}
+.s3d-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Visitor reactions, right of the selected work's title: flat and fixed in the readout, so they never move with the
+   3D cases. One control with two states over one shared surface: at rest the surface wraps the summary; on open its
+   width grows to the full tray while the summary fades out and the five emoji with counts fade in, all as
+   interruptible transitions (no stagger: this is a frequent hover). Grayscale until chosen; only the visitor's own
+   lights up. The caption's generic button/span rules are overridden at higher specificity. */
+.s3d-caption-title{display:flex;align-items:center;gap:10px;min-width:0}
+.s3d-caption-title strong{min-width:0;text-wrap:balance}
+.s3d-caption .reaction-control{--ease:cubic-bezier(.2,0,0,1);position:relative;z-index:1;flex-shrink:0;height:32px}
+.s3d-caption .reaction-surface{position:absolute;left:0;top:0;width:var(--rest-w,32px);height:32px;border-radius:16px;background:rgba(0,0,0,.04);box-shadow:0 0 0 0 rgba(0,0,0,0),0 0 0 rgba(0,0,0,0);pointer-events:none;
+ transition:width 220ms var(--ease),background-color 220ms var(--ease),box-shadow 220ms var(--ease)}
+.s3d-caption .reaction-control:hover .reaction-surface{background:rgba(0,0,0,.07)}
+.s3d-caption .reaction-control.is-open .reaction-surface{width:var(--open-w);background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 8px 24px rgba(0,0,0,.1)}
+.s3d-caption .reaction-pill{position:relative;display:flex;align-items:center;gap:6px;min-height:0;height:32px;margin:0;padding:0 10px 0 8px;border:0;border-radius:16px;background:none;color:var(--ink-muted);font:inherit;cursor:pointer;
+ transition:opacity 150ms ease-out 60ms,filter 150ms ease-out 60ms,color 150ms ease-out,scale 150ms ease-out}
+/* 40px hit area around the 32px pill */
+.s3d-caption .reaction-pill::before{content:'';position:absolute;inset:-4px}
+.s3d-caption .reaction-pill:hover{color:var(--ink-primary)}
+.s3d-caption .reaction-pill:active{scale:.96}
+.s3d-caption .reaction-pill:focus-visible{outline:2px solid var(--ink-accent);outline-offset:2px}
+.s3d-caption .reaction-pill.is-empty{width:32px;padding:0;justify-content:center}
+.s3d-caption .reaction-control.is-open .reaction-pill{opacity:0;filter:blur(2px);pointer-events:none;transition-delay:0s}
+.reaction-summary{display:flex}
+.s3d-caption .reaction-emoji{font:16px/1 var(--font-text);color:initial;filter:grayscale(1);opacity:.5;transition-property:filter,opacity;transition-duration:150ms;transition-timing-function:ease-out}
+.s3d-caption .reaction-summary .reaction-emoji+.reaction-emoji{margin-left:-3px}
+.s3d-caption .reaction-pill:hover .reaction-emoji{opacity:.75}
+.s3d-caption .reaction-emoji.is-lit{filter:none;opacity:1}
+.s3d-caption .reaction-total{font:var(--weight-medium) var(--text-caption)/1 var(--font-text);font-variant-numeric:tabular-nums;color:inherit}
+.s3d-caption .reaction-pill.is-mine .reaction-total{color:var(--ink-primary)}
+.reaction-add{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.reaction-add circle{fill:currentColor;stroke:none}
+/* The tray sits on the same surface; its items fade and sharpen in as the surface widens under them, and leave faster
+   than they arrive. Not clipped, so the tooltips below can show. */
+.s3d-caption .reaction-tray{position:absolute;left:0;top:0;display:flex;height:32px;white-space:nowrap;visibility:hidden;transition:visibility 0s linear 150ms}
+.s3d-caption .reaction-control.is-open .reaction-tray{visibility:visible;transition-delay:0s}
+.s3d-caption .reaction-tray .reaction{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-width:40px;height:32px;min-height:0;margin:0;padding:0 9px 0 8px;border:0;border-radius:16px;background:none;color:var(--ink-muted);cursor:pointer;
+ opacity:0;filter:blur(4px);translate:-6px 0;transition:opacity 100ms ease-out,filter 100ms ease-out,translate 100ms ease-out,background-color 150ms ease-out,color 150ms ease-out,scale 150ms ease-out}
+.s3d-caption .reaction-control.is-open .reaction-tray .reaction{opacity:1;filter:blur(0);translate:0 0;transition:opacity 180ms ease-out 40ms,filter 180ms ease-out 40ms,translate 220ms var(--ease) 40ms,background-color 150ms ease-out,color 150ms ease-out,scale 150ms ease-out}
+.s3d-caption .reaction-tray .reaction:hover,.s3d-caption .reaction-tray .reaction:focus-visible{background:rgba(0,0,0,.05);color:var(--ink-primary);outline:none}
+.s3d-caption .reaction-tray .reaction:active{scale:.96}
+.s3d-caption .reaction-tray .reaction-emoji{font-size:17px;opacity:.6}
+.s3d-caption .reaction-tray .reaction:is(:hover,:focus-visible) .reaction-emoji{filter:none;opacity:1}
+.s3d-caption .reaction-tray .reaction[aria-pressed=true]{background:rgba(229,62,62,.08);color:var(--ink-accent)}
+.s3d-caption .reaction-tray .reaction[aria-pressed=true] .reaction-emoji{filter:none;opacity:1}
+.s3d-caption .reaction-count{min-width:1ch;font:var(--weight-medium) var(--text-caption)/1 var(--font-text);font-variant-numeric:tabular-nums;color:inherit}
+.s3d-caption .reaction-tray .reaction::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;translate:-50% -2px;padding:4px 8px;border-radius:4px;background:var(--ink-primary);color:#fff;font:var(--weight-medium) var(--text-caption)/1.4 var(--font-text);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 120ms ease-out,translate 120ms ease-out}
+.s3d-caption .reaction-tray .reaction:is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0}
+@media(prefers-reduced-motion:reduce){.s3d-caption :is(.reaction-surface,.reaction-pill,.reaction-emoji,.reaction-tray,.reaction-tray .reaction,.reaction-tray .reaction::after){transition:none!important}}

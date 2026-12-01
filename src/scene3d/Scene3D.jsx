@@ -3,6 +3,10 @@ import SegmentedControlTabs from '../components/ui/segmented-control-tabs.jsx';
 import ShareButton from '../components/ui/share-button.jsx';
 import ProgressiveCover from '../components/ui/progressive-cover.jsx';
 import {Detail3D} from './Detail3D.jsx';
+import {Spool3D} from './Spool3D.jsx';
+import {normalizeLoop,readableLoop,OUTCOME_TEXT} from '../loop-spool.mjs';
+import {RiArrowLeftSLine,RiArrowRightSLine} from '@remixicon/react';
+import {WorkReaction} from '../components/work-reactions.jsx';
 import {resolveAsset} from '../asset.mjs';
 import coverImages from '../cover-images.json';
 import releaseYears from './release-years.json';
@@ -26,6 +30,14 @@ const LINE=52,RAIL_GAP=280,RAIL_GAP_FAR=300,OVERVIEW_SCALE=.7,CARD_H=128,CARD_MA
 // Cards never rotate: nearness to the time cursor lifts them along Z, highest = selected.
 // scale: the focused region's cases grow in place (others keep their size); the lens widens to match.
 const FOCUS={zoom:1.6,spread:390,width:125,far:.4,lift:72,scale:1.15};
+// Loop works: the time thread winds around the selected case (see Spool3D). While it is wound, neighbours on the
+// same rail step aside so nothing pierces the spool; the left side also clears room for the round labels.
+const SPOOL={left:150,right:70,exit:230,ms:560};
+// One normalised loop per catalog entry, so memoised spools see the same object on every scroll frame.
+const loops=new WeakMap();
+function loopOf(work){const s=work.singularity;if(!s||typeof s!=='object')return null;if(!loops.has(s))loops.set(s,normalizeLoop(s));return loops.get(s);}
+// A small stack of turns, the loop's mark in the caption: one ring per round.
+function LoopMark({n}){return <svg className="s3d-loop-mark" width="16" height={6+n*2.4} viewBox={`0 0 16 ${6+n*2.4}`} aria-hidden="true">{Array.from({length:n},(_,i)=><ellipse key={i} cx="8" cy={3+i*2.4} rx="7" ry="2.2" style={{opacity:.3+.7*(i+1)/n}}/>)}</svg>;}
 
 // Each case keeps its poster's own ratio, fitted inside a 150×128 box (portrait 1:√2 → 90×128, OGP landscape → 150×79).
 function posterRatio(work){return work.width&&work.height?work.width/work.height:.707;}
@@ -63,6 +75,29 @@ export function Scene3D({catalog,position}) {
  const [scrolling,setScrolling]=useState(false);
  const rail=layout.rails.find(r=>r.region===focus);
  const active=mode==='detail'?nearestCard(rail.cards,cursor):null;
+ const [reveal,setReveal]=useState(false);
+ // Reading a loop round by round: -1 shows all rounds; entering from the right lands on the last round.
+ const [round,setRound]=useState(-1),[hoverRound,setHoverRound]=useState(-1),enterRound=useRef(null);
+ useEffect(()=>{setReveal(false);setRound(enterRound.current??-1);enterRound.current=null;setHoverRound(-1);},[active?.key]);
+ const activeLoop=active?loopOf(active.item.work):null,readable=readableLoop(activeLoop);
+ // Wind / unwind: openness eases 0→1 for the selected loop work; reduced motion jumps straight to the end.
+ const loopKey=mode==='detail'&&!detail&&activeLoop?active.key:null;
+ const [spool,setSpool]=useState({key:null,o:0}),spoolNow=useRef(spool);spoolNow.current=spool;
+ useEffect(()=>{
+  const cur=spoolNow.current,key=loopKey??cur.key,to=loopKey?1:0,from=cur.key===key?cur.o:0;
+  if(!key)return;
+  if(reducedMotion()){setSpool(loopKey?{key,o:1}:{key:null,o:0});return;}
+  let raf,t0=performance.now();
+  const tick=t=>{const p=Math.min(1,(t-t0)/SPOOL.ms),e=1-(1-p)**3,o=from+(to-from)*e;setSpool(p<1||loopKey?{key,o}:{key:null,o:0});if(p<1)raf=requestAnimationFrame(tick);};
+  raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf);
+ },[loopKey]);
+ const spoolCard=spool.key?rail.cards.find(c=>c.key===spool.key):null;
+ const spoolLoop=spoolCard?loopOf(spoolCard.item.work):null;
+ const shove=card=>{
+  if(!spoolCard||card.key===spoolCard.key||card.region!==spoolCard.region)return 0;
+  const breaks=reveal&&spoolLoop?.rounds.at(-1).out==='break';
+  return (card.x<spoolCard.x?-SPOOL.left:SPOOL.right+(breaks?SPOOL.exit:0))*spool.o;
+ };
  const activeBand=active?.group??rail.bands.find(b=>cursor>=b.x0&&cursor<b.x1);
 
  useEffect(()=>{const el=stage.current;const observer=new ResizeObserver(()=>setViewport({w:el.clientWidth,h:el.clientHeight}));observer.observe(el);return()=>observer.disconnect();},[]);
@@ -120,7 +155,14 @@ export function Scene3D({catalog,position}) {
  }
 
  function move(delta){setCursor(c=>Math.max(0,Math.min(layout.axis.length,c+delta)));}
- function step(direction){const cards=rail.cards;const index=active?cards.indexOf(active):-1;const next=cards[Math.max(0,Math.min(cards.length-1,index+direction))];if(next)setCursor(next.x);}
+ function step(direction){
+  // inside a wound loop, arrows walk its rounds first; past either end they move on to the neighbouring case
+  if(readable&&spool.key===active.key&&spool.o>.5){const next=round+direction;if(next>=-1&&next<activeLoop.rounds.length){setRound(next);return;}}
+  const cards=rail.cards;const index=active?cards.indexOf(active):-1;const next=cards[Math.max(0,Math.min(cards.length-1,index+direction))];
+  if(!next||next===active)return;
+  const nextLoop=loopOf(next.item.work);if(readableLoop(nextLoop)&&direction<0)enterRound.current=nextLoop.rounds.length-1;
+  setCursor(next.x);
+ }
  // Region change in Timeline: remember where the camera was, then fly (see the layout effect below).
  const [flight,setFlight]=useState(null);
  const cameraRef=useRef(null);
@@ -163,12 +205,12 @@ export function Scene3D({catalog,position}) {
   const key=e=>{if(selected||e.target.closest?.('input,textarea,[role=tablist],[role=radiogroup],.share-control'))return;
    if(mode==='detail'&&e.key==='ArrowRight'){e.preventDefault();step(1);}
    if(mode==='detail'&&e.key==='ArrowLeft'){e.preventDefault();step(-1);}
-   if(mode==='detail'&&e.key==='Escape'){e.preventDefault();setMode('overview');}};
+   if(mode==='detail'&&e.key==='Escape'){e.preventDefault();if(round>=0)setRound(-1);else setMode('overview');}};
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
- },[mode,active,rail,selected]);
+ },[mode,active,rail,selected,round,spool.key,spool.o>.5,activeLoop]);
 
  const readoutYear=active?formatDate(active.item.work.date,active.item.periods):`${yearLabel(layout.axis.ticks[0])} — ${yearLabel(layout.axis.ticks.at(-1))}`;
- return <div className={'s3d s3d-'+mode+(flight?' s3d-flying':'')+(detail?' s3d-reading':'')+(scrolling?' s3d-scrolling':'')+(reducedMotion()?' s3d-still':'')}>
+ return <div className={'s3d s3d-'+mode+(flight?' s3d-flying':'')+(detail?' s3d-reading':'')+(scrolling?' s3d-scrolling':'')+(spool.key&&spool.o>.05?' s3d-looping':'')+(reducedMotion()?' s3d-still':'')}>
   <header className="s3d-header">
    <img className="brand-wordmark" src={resolveAsset('/brand/anitime-transparent.svg')} alt="ANITIME" width="166" height="48"/>
    <div className="s3d-nav">
@@ -179,7 +221,16 @@ export function Scene3D({catalog,position}) {
   <div className="s3d-readout" aria-live="polite">
    <span className="s3d-readout-period">{mode==='detail'?`${focus} · ${activeBand?.name??''}`:'總覽'}</span>
    <strong className="s3d-readout-year">{readoutYear}</strong>
-   {active&&<div className="s3d-caption"><strong>{active.item.work.name}</strong><span>{active.item.work.medium}</span><button onClick={()=>openDetail(active)}>查看詳情</button></div>}
+   {active&&<div className="s3d-caption"><div className="s3d-caption-title"><strong>{active.item.work.name}</strong><WorkReaction key={active.item.work.id} workId={active.item.work.id}/></div><span>{active.item.work.medium}</span><button onClick={()=>openDetail(active)}>查看詳情</button>{activeLoop&&<button className="s3d-spoiler" aria-pressed={reveal} onClick={()=>setReveal(!reveal)}>顯示結局<span>含劇透</span></button>}
+    {activeLoop&&(()=>{const n=activeLoop.rounds.length,r=activeLoop.rounds[round];return <div className={'s3d-reader'+(readable?' is-readable':'')}>
+     <span className="s3d-loop-tag"><LoopMark n={n}/>特異點 循環 {n} {activeLoop.unit}</span>
+     {readable&&<><div className="s3d-reader-step"><button aria-label="上一輪" onClick={()=>step(-1)}><RiArrowLeftSLine aria-hidden="true"/></button><output>{round<0?<small>全部</small>:<>{String(round+1).padStart(2,'0')}<small> / {String(n).padStart(2,'0')}</small></>}</output><button aria-label="下一輪" onClick={()=>step(1)}><RiArrowRightSLine aria-hidden="true"/></button></div>
+     <strong className="s3d-reader-name">{r?<>{r.label}{r.also.map(a=><em key={a}>{a}</em>)}</>:null}</strong>
+     <span className="s3d-reader-window">{r?.sub||[activeLoop.window,activeLoop.place].filter(Boolean).join(' ')}</span>
+     {r?.note&&<p className="s3d-reader-note">{r.note}</p>}
+     {r&&reveal&&<span className="s3d-reader-out">{OUTCOME_TEXT[r.out]}</span>}</>}
+     <ol className="s3d-sr">{activeLoop.rounds.map((x,i)=><li key={i}>{x.label}{reveal?'，'+OUTCOME_TEXT[x.out]:''}</li>)}</ol>
+    </div>;})()}</div>}
   </div>
   <div className="s3d-scrim" aria-hidden="true"/>
   <div className="s3d-stage" ref={stage} style={{perspective:PERSPECTIVE?PERSPECTIVE+'px':undefined,perspectiveOrigin:`${CAM_X*100}% ${CAM_Y*100}%`}}>
@@ -199,12 +250,16 @@ export function Scene3D({catalog,position}) {
        const l=front?lens(card.x,cursor,lensOptions):{x:warp(card.x),rise:0};
        const isActive=active?.key===card.key;
        const kind=carrier(card.item.work),size=caseSize(card.item.work),rise=front&&mode==='detail'?l.rise:0,lift=FOCUS.lift*rise,grow=caseScale(r.region);
-       return <div key={card.key} className="s3d-slot" style={{transform:`translate3d(${l.x}px,${y}px,0)`}}>
+       const cardLoop=front&&mode==='detail'?loopOf(card.item.work):null,wound=spool.key===card.key;
+       return <div key={card.key} className={'s3d-slot'+(cardLoop?' has-spool':'')+(wound?' is-wound':'')} style={{transform:`translate3d(${l.x+(front?shove(card):0)}px,${y}px,0)`}}>
         <div className="s3d-shadow" style={{height:size.w,top:-size.w/2,opacity:1-rise*.55,transform:`scale(${(1+rise*.6)*grow},${(1+rise*.12)*grow})`}}/>
         <button className={'s3d-card s3d-'+kind+(isActive?' active':'')+(detail?.key===card.key&&detail.hidden?' is-open':'')} aria-current={isActive||undefined} style={{width:size.w,height:size.h,left:-size.w/2,top:-size.h,'--case-depth':CARRIERS[kind].depth+'px','--cover':`url("${coverImages[card.item.work.image]?.preview??resolveAsset(card.item.work.image)}")`,transform:`translateZ(calc(${lift}px + var(--hover-lift,0px))) rotateZ(90deg) rotateX(-90deg) scale(${grow})`}}
          tabIndex={front?0:-1} aria-label={`${card.item.work.name}，${formatDate(card.item.work.date,card.item.periods)}`} onClick={()=>pick(card)} onFocus={()=>front&&mode==='detail'&&setCursor(card.x)}>
          <CaseFaces image={card.item.work.image}/>
         </button>
+        {cardLoop&&!(detail?.key===card.key)&&<div className="s3d-spool-host" style={{transform:`translateZ(calc(${lift}px + var(--hover-lift,0px)))`}} onPointerOver={e=>{const t=e.target.closest('[data-round]');setHoverRound(t?+t.dataset.round:-1);}} onPointerLeave={()=>setHoverRound(-1)} onClick={e=>{const t=e.target.closest('[data-round]');if(t)setRound(+t.dataset.round);}}>
+         <Spool3D loop={cardLoop} w={size.w} h={size.h} grow={grow} floor={wound?-lift:0} open={wound?spool.o:0} read={wound?round:-1} hover={wound?hoverRound:-1} reveal={wound&&reveal} turn={TURN} tilt={TILT} rail={LINE} interactive={wound&&isActive&&readable}/>
+        </div>}
        </div>;
       })}
      </div>;

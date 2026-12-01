@@ -1,3 +1,4 @@
+import {normalizeLoop} from '../loop-spool.mjs';
 import React,{memo,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import ShareButton from '../components/ui/share-button.jsx';
 import ProgressiveCover from '../components/ui/progressive-cover.jsx';
@@ -42,9 +43,10 @@ const RegionBlocks=memo(function RegionBlocks({region,blocks,metrics,seriesId,ac
    </article>;
   }
   const work=item.work,date=formatDate(work.date,item.periods),chapter=work.cardStyle==='chapter';
+  const loop=normalizeLoop(work.singularity);
   return <article key={work.id} className={'vt-card'+(chapter?' chapter':'')}>
-   <button className="vt-card-open" data-work={work.id} aria-label={`${work.name}，${date}`} onClick={e=>actions.current.pick(item,group,region,e.currentTarget)}>
-    {!chapter&&<span className="vt-art" style={{height:artHeight(work,width)}}><ProgressiveCover key={work.image} sizes={Math.round(width)+'px'} data-poster={region+':'+work.id} src={work.image} alt=""/></span>}
+   <button className="vt-card-open" data-work={work.id} aria-label={`${work.name}，${date}${loop?`，循環 ${loop.rounds.length} ${loop.unit}`:''}`} onClick={e=>actions.current.pick(item,group,region,e.currentTarget)}>
+    {!chapter&&<span className="vt-art" style={{height:artHeight(work,width)}}><ProgressiveCover key={work.image} sizes={Math.round(width)+'px'} data-poster={region+':'+work.id} src={work.image} alt=""/>{loop&&<svg className="vt-loop" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">{loop.rounds.map((_,i)=><ellipse key={i} cx="50" cy={20+(i-(loop.rounds.length-1)/2)*3} rx="56" ry="9" style={{opacity:.35+.65*(i+1)/loop.rounds.length}}/>)}</svg>}</span>}
     <span className="vt-caption" style={{height:captionHeight(work)}}>{work.edition&&<small>{work.edition}</small>}<b>{work.name}</b><span>{date}</span></span>
    </button>
    {!seriesId&&work.seriesId&&<a className="series-link" href={'#series-'+work.seriesId} aria-label={`只看${work.seriesName}系列：${work.name}`} onClick={e=>{e.preventDefault();actions.current.series(work,region,e.currentTarget);}}>{work.seriesName}系列 ↗</a>}
