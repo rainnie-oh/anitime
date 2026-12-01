@@ -1,5 +1,5 @@
 .loop-figure{margin:28px 0 8px;padding-top:18px;border-top:1px solid rgba(17,17,17,.12)}
-.lf-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.lf-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 16px}
 .lf-tag{display:inline-flex;align-items:center;gap:8px;font:var(--weight-medium,500) var(--text-ui,14px)/1.5 var(--font-text)}
 .lf-tag ellipse{fill:none;stroke:var(--ink-accent);stroke-width:.8}
 .lf-spoiler{display:inline-flex;align-items:center;gap:8px;min-height:36px;border:0;background:none;padding:0;font:var(--text-ui,14px)/1 var(--font-text);color:var(--ink-primary);cursor:pointer}

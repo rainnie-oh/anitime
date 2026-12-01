@@ -36,8 +36,6 @@ const SPOOL={left:150,right:70,exit:230,ms:560};
 // One normalised loop per catalog entry, so memoised spools see the same object on every scroll frame.
 const loops=new WeakMap();
 function loopOf(work){const s=work.singularity;if(!s||typeof s!=='object')return null;if(!loops.has(s))loops.set(s,normalizeLoop(s));return loops.get(s);}
-// A small stack of turns, the loop's mark in the caption: one ring per round.
-function LoopMark({n}){return <svg className="s3d-loop-mark" width="16" height={6+n*2.4} viewBox={`0 0 16 ${6+n*2.4}`} aria-hidden="true">{Array.from({length:n},(_,i)=><ellipse key={i} cx="8" cy={3+i*2.4} rx="7" ry="2.2" style={{opacity:.3+.7*(i+1)/n}}/>)}</svg>;}
 
 // Each case keeps its poster's own ratio, fitted inside a 150×128 box (portrait 1:√2 → 90×128, OGP landscape → 150×79).
 function posterRatio(work){return work.width&&work.height?work.width/work.height:.707;}
@@ -223,13 +221,12 @@ export function Scene3D({catalog,position}) {
    <strong className="s3d-readout-year">{readoutYear}</strong>
    {active&&<div className="s3d-caption"><div className="s3d-caption-title"><strong>{active.item.work.name}</strong><WorkReaction key={active.item.work.id} workId={active.item.work.id}/></div><span>{active.item.work.medium}</span><button onClick={()=>openDetail(active)}>查看詳情</button>{activeLoop&&<button className="s3d-spoiler" aria-pressed={reveal} onClick={()=>setReveal(!reveal)}>顯示結局<span>含劇透</span></button>}
     {activeLoop&&(()=>{const n=activeLoop.rounds.length,r=activeLoop.rounds[round];return <div className={'s3d-reader'+(readable?' is-readable':'')}>
-     <span className="s3d-loop-tag"><LoopMark n={n}/>特異點 循環 {n} {activeLoop.unit}</span>
      {readable&&<><div className="s3d-reader-step"><button aria-label="上一輪" onClick={()=>step(-1)}><RiArrowLeftSLine aria-hidden="true"/></button><output>{round<0?<small>全部</small>:<>{String(round+1).padStart(2,'0')}<small> / {String(n).padStart(2,'0')}</small></>}</output><button aria-label="下一輪" onClick={()=>step(1)}><RiArrowRightSLine aria-hidden="true"/></button></div>
      <strong className="s3d-reader-name">{r?<>{r.label}{r.also.map(a=><em key={a}>{a}</em>)}</>:null}</strong>
      <span className="s3d-reader-window">{r?.sub||[activeLoop.window,activeLoop.place].filter(Boolean).join(' ')}</span>
      {r?.note&&<p className="s3d-reader-note">{r.note}</p>}
      {r&&reveal&&<span className="s3d-reader-out">{OUTCOME_TEXT[r.out]}</span>}</>}
-     <ol className="s3d-sr">{activeLoop.rounds.map((x,i)=><li key={i}>{x.label}{reveal?'，'+OUTCOME_TEXT[x.out]:''}</li>)}</ol>
+     <ol className="s3d-sr" aria-label={`循環結構，共 ${n} ${activeLoop.unit}`}>{activeLoop.rounds.map((x,i)=><li key={i}>{x.label}{reveal?'，'+OUTCOME_TEXT[x.out]:''}</li>)}</ol>
     </div>;})()}</div>}
   </div>
   <div className="s3d-scrim" aria-hidden="true"/>

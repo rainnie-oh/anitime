@@ -201,11 +201,9 @@
 .s3d-caption .s3d-spoiler span{padding:0 6px;border:1px solid #e53e3e;color:#e53e3e;font-size:11px;line-height:18px}
 .s3d-caption .s3d-spoiler[aria-pressed=true]{color:var(--ink-accent)}
 .s3d-caption .s3d-spoiler[aria-pressed=true] span{background:var(--ink-accent);color:#fff}
-.s3d-reader{display:grid;gap:2px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(17,17,17,.12);justify-items:start}
-.s3d-caption .s3d-loop-tag{display:inline-flex;align-items:center;gap:8px;color:var(--ink-primary)}
-.s3d-reader.is-readable .s3d-loop-tag{margin-bottom:10px}
+.s3d-reader{display:grid;gap:2px;justify-items:start}
+.s3d-reader.is-readable{margin-top:18px;padding-top:14px;border-top:1px solid rgba(17,17,17,.12)}
 .s3d-reader-note{max-width:260px;margin:6px 0 0;font:var(--text-caption)/1.6 var(--font-text);color:var(--ink-secondary)}
-.s3d-loop-mark ellipse{fill:none;stroke:var(--ink-accent);stroke-width:.8}
 .s3d-reader-step{display:flex;align-items:center;gap:4px}
 .s3d-caption .s3d-reader-step button{display:grid;place-items:center;width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid rgba(17,17,17,.14);border-radius:var(--radius-primary);background:#fff;color:var(--ink-primary)}
 .s3d-caption .s3d-reader-step button svg{width:18px;height:18px}

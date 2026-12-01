@@ -39,8 +39,8 @@ export function LoopFigure({singularity,image,name}){
  const cur=loop.rounds[read];
  const step=k=>setRead(r=>Math.max(-1,Math.min(n-1,r+k)));
  const vb=`${-RY-118} ${-g.top-46} ${2*RY+118+(reveal&&g.exit?250:70)} ${g.top+46+(loop.outer?110:46)}`;
- return <section className="loop-figure" aria-label={`特異點 循環 ${n} ${loop.unit}`}>
-  <div className="lf-head"><span className="lf-tag"><svg width="16" height={6+n*2.4} viewBox={`0 0 16 ${6+n*2.4}`} aria-hidden="true">{Array.from({length:n},(_,i)=><ellipse key={i} cx="8" cy={3+i*2.4} rx="7" ry="2.2" style={{opacity:.3+.7*(i+1)/n}}/>)}</svg>特異點 循環 {n} {loop.unit}</span>
+ return <section className="loop-figure" aria-label={`循環結構，共 ${n} ${loop.unit}`}>
+  <div className="lf-head">
    <button className="lf-spoiler" aria-pressed={reveal} onClick={()=>setReveal(!reveal)}>顯示結局<span>含劇透</span></button></div>
   <svg className="lf-svg" viewBox={vb} role="img" aria-label={`${name}的循環結構`}
    onClick={e=>{const t=e.target.closest('[data-round]');if(t)setRead(+t.dataset.round);}}
